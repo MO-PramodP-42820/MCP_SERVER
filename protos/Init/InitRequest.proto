@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package Init;
+
+import "TradingCore/MoslCommon.proto";
+
+option csharp_namespace = "ApiModels.Init";
+option java_package = "com.mosl.models.init";
+option java_multiple_files = true;
+
+message InitRequest {
+    /*
+    This should be "0" for first launch,
+    and then app should save the appId returned in the response for future calls.
+    */
+    string appId = 1;
+    string appVersion = 2;
+    /*
+    Monotonically increasing int identifier for every build.
+    */
+    int64 appVersionCode = 3;
+    int64 updatedTimeStamp = 4;
+    /*
+    This must be set when appId is empty.
+    If set, This data should be updated into table.
+    */
+    AppInfo appInfo = 5;
+}
+
+message AppInfo {
+    TradingCore.Platform os = 1;
+    string osVersion = 2;
+    DeviceInfo devInfo = 3;
+}
+
+message DeviceInfo {
+    string model = 1;
+    string vendor = 2;
+    string screenSize = 3;
+    string uuid = 4;
+}
+
+message WebInitRequest {
+    string appId = 1;
+    string appVersion = 2;
+    int64 updatedTimeStamp = 3;
+    string userAgent = 4;
+}

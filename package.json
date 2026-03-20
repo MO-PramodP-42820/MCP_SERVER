@@ -1,0 +1,16 @@
+{
+  "name": "mosl-login-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for MOSL Rise App password-based login flow (Init → IdentifyUser → ValidatePanDob → Authorize)",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "axios": "^1.6.0",
+    "protobufjs": "^7.2.5",
+    "zod": "^3.22.0"
+  }
+}

@@ -1,0 +1,207 @@
+syntax = "proto3";
+
+package Login;
+
+import "Core/MoslCommon.proto";
+
+option csharp_namespace = "LoginModels.Core";
+
+enum AuthMethod {
+  Pin = 0;
+  Password = 1;
+}
+
+message IdentifyUserRequest {
+  //Encrypted
+  string input = 1; //ClientCode or EmailId or MobileNumber or UCID or PanNo
+  bool biometricEnabled = 2;
+  bool isMobile = 3;
+  AuthMethod authMethod = 4;
+}
+
+message IdentifyUserResponse {
+  ApiState status = 1;
+  string clientCode = 2;
+  ApiCore.UserType userType = 3;
+  string clientName = 4;
+  string loginToken = 5;
+  ResendOtpResponse otpResponse = 6;
+  AppUpdateInfo updateInfo = 7;
+}
+
+enum ApiState {
+  NotFound = 0;
+  Dormant = 1;
+  ForceUpdate = 2;
+  FirstLogin = 3;
+  OtpSent = 4;
+  ValidatePanDob = 5;
+  MultiClientOtpSent = 6;
+  PinRequired = 7;
+  AccountClosureInitiated = 8;
+  MinKyc = 9;
+  PasswordRequired = 10;
+  PasswordExpired = 11;
+  FirstTimePasswordLogin = 12;
+}
+
+enum NextStep {
+  None = 0;
+  ValidatePanDobLogin = 1;
+  ValidatePanDobOnly = 2;
+  SetPinAndAuthorize = 3;
+  AuthorizeOrValidatePanDob = 4;
+  Authorize = 5;
+  SetPasswordAndAuthorize = 6;
+}
+
+message TokenInfo {
+  string accessToken = 1;
+  string refreshToken = 2;
+  int32 expiresIn = 3;
+  int32 reLoginAfter = 4;
+}
+
+message ValidateOtpRequest {
+  string otp = 1; //Encrypted
+}
+
+message ValidateOtpResponse {
+  string loginToken = 1;
+  NextStep nextStep = 2;
+}
+
+message ValidatePanDobRequest {
+  PanDobValidationPurpose purpose = 1;
+  string panDob = 2; //Encrypted
+}
+
+enum PanDobValidationPurpose {
+  Login = 0;
+  SetNewPin = 1;
+  ChangePin = 2;
+  InteractiveLogin = 3;
+  SetNewPassword = 4;
+  ChangePassword = 5;
+  TwoFactor = 6;
+}
+
+message ValidatePanDobResponse {
+  string loginToken = 1;
+  NextStep nextStep = 2;
+}
+
+message GetAccountsRequest {
+  string otp = 1; //Encrypted
+}
+
+message GetAccountsResponse {
+  repeated UserAccount entry = 1;
+}
+
+message UserAccount {
+  string clientCode = 1;
+  ApiCore.UserType userType = 2;
+  string clientName = 3;
+  NextStep nextStep = 4;
+  string loginToken = 5;
+  int32 lastLogonDate = 6;
+}
+
+message AuthRequest {
+  oneof auth_type {
+    string pin = 1; //Encrypted
+    string password = 2; //Encrypted
+  }
+}
+
+message AuthResponse {
+  LoginInfo loginInfo = 1;
+  TokenInfo tokenInfo = 2;
+}
+
+message LoginInfo {
+  string clientCode = 1;
+  ApiCore.UserType userType = 2;
+  string mobileNo = 3;
+  string email = 4;
+  string ucid = 5;
+  int32 sessionNo = 6;
+  string clientName = 7;
+  UserInfoResponse info = 8;
+}
+
+message UserInfoResponse {
+  int32 hvtSegmentRule = 1;
+  string hvtServerName = 2;
+}
+
+message ResendOtpResponse {
+  string otpToken = 1;
+  string message = 2;
+  int32 resendAfterSeconds = 3;
+}
+
+message AppUpdateInfo {
+  string appVersion = 1;
+  int32 appVersionCode = 2;
+  bool isMandatory = 3;
+  string updateUrl = 4;
+  string releaseNotes = 5;
+  string packageName = 6;
+}
+
+message LogoutResponse {
+  string message = 1;
+}
+
+message TwoFactorAuthRequest {
+  string pin = 1; //Encrypted
+  bool biometricValidated = 2;
+}
+
+message TwoFactorAuthResponse {
+  string status = 1;
+  string message = 2;
+  TwoFactorNextStep nextStep = 3;
+  TwoFactorDetails details = 4;
+}
+
+message TwoFactorDetails {
+  string token = 1;
+  ResendOtpResponse otpResponse = 2;
+}
+
+enum TwoFactorNextStep {
+  Na = 0;
+  ValidateOtp = 1;
+  ValidateLegacy = 2;
+}
+
+message VerifyTwoFactorRequest {
+  string input = 1;
+}
+
+message ForgotPasswordRequest {
+  string input = 1;
+  bool isMobile = 2;
+}
+
+message ChangePasswordRequestV2 {
+  string oldPassword = 1;
+  string newPassword = 2;
+}
+
+message ChangePasswordResponseV2 {
+  string message = 1;
+  string loginToken = 2;
+  int32 expiresIn = 3;
+}
+
+message SetPasswordRequest {
+  string password = 1;
+}
+
+message PasswordResponse {
+  string message = 1;
+}

@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package TradingCore;
+
+option csharp_namespace = "ApiCore";
+
+enum Platform {
+  Android = 0;
+  Ios = 1;
+  Web = 2;
+  Api = 3;
+}
+
+enum AppType {
+  Rise = 0;
+}

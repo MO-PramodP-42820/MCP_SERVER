@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package TradingCore;
+
+option csharp_namespace = "ApiCore";
+
+enum ProductType {
+  None = 0;
+  Equity = 1;
+  Derivative = 2;
+  Commodity = 3;
+  Currency = 4;
+  MutualFund = 5;
+  IPO = 6;
+  Bond = 7;
+}

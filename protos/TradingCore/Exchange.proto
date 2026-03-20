@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package TradingCore;
+
+option csharp_namespace = "ApiCore";
+
+enum Exchange {
+  NSE = 0;
+  BSE = 1;
+  MCX = 2;
+  NCDEX = 3;
+  NFO = 4;
+  BFO = 5;
+  CDS = 6;
+  BCD = 7;
+}

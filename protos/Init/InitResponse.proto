@@ -1,0 +1,89 @@
+syntax = "proto3";
+
+package Init;
+
+import "TradingCore/CoreEnums.proto";
+import "TradingCore/Exchange.proto";
+
+option csharp_namespace = "ApiModels.Init";
+option java_package = "com.mosl.trading.models";
+option java_multiple_files = true;
+
+message InitResponse {
+  string appId = 1;
+  repeated InteractiveError interactiveErrors = 3;
+  int64 currentTime = 4;
+  AppUpdateInfo updateInfo = 5;
+  repeated KeyValueEntry keys = 6;
+  AppLevelConfig config = 7;
+  repeated ApplicationError appErrors = 8;
+  repeated ProductDetails productDetails = 9;
+  repeated LtpPriceBand ltpPriceBands = 10;
+  repeated AppEducationalQuotes eduQuotes = 11;
+}
+
+message InitResponseV4 {
+  string appId = 1;
+  repeated InteractiveError interactiveErrors = 2;
+  int64 currentTime = 3;
+  AppUpdateInfo updateInfo = 4;
+  repeated KeyValueEntry keys = 5;
+  repeated AppEducationalQuotes eduQuotes = 6;
+}
+
+message ProductDetails {
+  TradingCore.ProductType id = 1;
+  string label = 2;
+  string labelHi = 3;
+  string labelGu = 4;
+}
+
+message LtpPriceBand {
+  TradingCore.Exchange exchange = 1;
+  string instrument = 2;
+  float startLtp = 3;
+  float endLtp = 4;
+  float priceBandPercentage = 5;
+}
+
+message ApplicationError {
+  string errorCode = 1;
+  string messageEn = 2;
+  string messageHi = 3;
+}
+
+message InteractiveError {
+  int64 code = 1;
+  int32 exchangeCode = 2;
+  string message = 3;
+}
+
+message AppUpdateInfo {
+  string appVersion = 1;
+  int32 appVersionCode = 2;
+  bool isMandatory = 3;
+  string updateUrl = 4;
+  string releaseNotes = 5;
+  string packageName = 6;
+}
+
+message KeyValueEntry {
+  string key = 1;
+  string value = 2;
+  string value1 = 3;
+  string value2 = 4;
+  string value3 = 5;
+}
+
+message AppLevelConfig {
+  bool guestLogin = 1;
+  bool preLoginAccess = 2;
+  bool productMerging = 3;
+}
+
+message AppEducationalQuotes {
+  string title = 1;
+  string titleHi = 2;
+  string titleGu = 3;
+  int32 rank = 4;
+}

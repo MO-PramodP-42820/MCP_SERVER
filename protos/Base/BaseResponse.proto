@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package Base;
+
+import "google/protobuf/any.proto";
+
+option csharp_namespace = "ApiModels.Base";
+
+message ApiError {
+  int32  code       = 1;
+  string message    = 2;
+  string messageHi  = 3;
+  string messageGu  = 4;
+  string details    = 5;
+}
+
+message BaseResponse {
+  oneof data_or_error {
+    google.protobuf.Any data  = 1;
+    ApiError            error = 2;
+  }
+  int64 request_id = 3;
+}
