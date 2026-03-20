@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package TradingCore;
+
+import "TradingCore/Exchange.proto";
+
+option csharp_namespace = "TradingCore";
+option java_package = "com.mosl.trading.core";
+option java_multiple_files = true;
+
+message ScripId {
+    uint32 scripCode = 1;
+    Exchange exchange = 2;
+}

@@ -1,25 +1,24 @@
 /**
  * investor.tools.js
  *
- * MCP tool definitions for the Investor module.
+ * Entry point for the Investor module — aggregates and registers
+ * all investor feature tools on the MCP server.
  *
- * Register tools here as investor APIs are integrated.
- * Each tool requires a valid accessToken in session (complete login flow first).
+ * Current features:
+ *   ipo — IPO list and detail (get_ipo_list, get_ipo_detail)
+ *
+ * Add new feature registrations here as the module grows.
  *
  * @param {import('@modelcontextprotocol/sdk/server/mcp.js').McpServer} server
  */
+
+import { registerIpoTools } from './ipo/ipo.tools.js';
+import { registerMfTools }  from './mf/mf.tools.js';
+
 export function registerInvestorTools(server) {
-  // Tools will be added here as investor APIs are integrated.
-  // Example structure:
-  //
-  // server.tool(
-  //   'get_portfolio_summary',
-  //   'Fetch the investor portfolio summary including holdings value and P&L.',
-  //   {},
-  //   async () => {
-  //     if (!session.accessToken) return err('Not logged in. Complete the login flow first.');
-  //     const result = await getPortfolioSummary({ accessToken: session.accessToken, ... });
-  //     return ok(result);
-  //   }
-  // );
+  registerIpoTools(server);
+  registerMfTools(server);
+
+  // Add more feature registrations here:
+  // registerPortfolioTools(server);
 }

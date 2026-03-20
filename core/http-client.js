@@ -251,44 +251,151 @@ function buildHeaders({ endpointPath = '', appId = '', bearerToken = '', deviceI
 }
 
 /**
- * Encode, POST, and decode a single MOSL protobuf API call.
+ * Build a query string that supports repeated array parameters.
+ * e.g. buildQuery({ isins: ['A','B'], tenure: '12' }) → "?isins=A&isins=B&tenure=12"
+ */
+function buildQueryString(params = {}) {
+  const parts = [];
+  for (const [key, val] of Object.entries(params)) {
+    if (Array.isArray(val)) {
+      for (const v of val) parts.push(`${encodeURIComponent(key)}=${encodeURIComponent(v)}`);
+    } else if (val !== undefined && val !== null && val !== '') {
+      parts.push(`${encodeURIComponent(key)}=${encodeURIComponent(val)}`);
+    }
+  }
+  return parts.length ? '?' + parts.join('&') : '';
+}
+
+/**
+ * Make a JSON-based GET/POST request to a MOSL Superapp API.
+ * These APIs use XApiKey (AWS API Gateway) instead of protobuf transport.
  *
  * @param {object}  opts
- * @param {string}  opts.baseUrl       — Module base URL from getBaseUrl()
- * @param {string}  opts.endpoint      — Endpoint path, e.g. 'api/Login/IdentifyUser'
- * @param {object}  opts.reqRoot       — protobufjs Root for the request type
- * @param {string}  opts.reqType       — Fully-qualified request message name
- * @param {object}  opts.reqData       — JS object to encode as the request body
- * @param {object}  opts.resRoot       — protobufjs Root for the response type
- * @param {string}  opts.resType       — Fully-qualified response message name
- * @param {string}  [opts.appId]       — AppId header value
- * @param {string}  [opts.bearerToken] — Authorization Bearer token
- * @param {object}  [opts.deviceInfo]  — { os, osVersion, model, uuid }
- * @returns {Promise<object>}          Decoded inner message as plain JS object
+ * @param {string}  opts.baseUrl          — Module base URL from getBaseUrl()
+ * @param {string}  opts.endpoint         — Endpoint path, e.g. 'master/v2/api/MFComparison/fundetails'
+ * @param {'GET'|'POST'} [opts.method]    — Default: 'GET'
+ * @param {object}  [opts.queryParams]    — Query params; array values become repeated params
+ * @param {object}  [opts.body]           — JSON body for POST requests
+ * @param {string}  [opts.apiKey]         — XApiKey header value
+ * @param {string}  [opts.bearerToken]    — Authorization: Bearer token
+ * @param {object}  [opts.deviceInfo]     — { os, osVersion, model, uuid }
+ * @returns {Promise<object>}             Parsed JSON response body
+ */
+export async function callJsonApi({
+  baseUrl, endpoint,
+  method = 'GET',
+  queryParams = {},
+  body = null,
+  apiKey = '',
+  bearerToken = '',
+  deviceInfo = {},
+}) {
+  const qStr = buildQueryString(queryParams);
+  const url   = `${baseUrl}${endpoint}${qStr}`;
+
+  const os      = deviceInfo.os        ?? 'android';
+  const osVer   = deviceInfo.osVersion ?? '13';
+  const model   = deviceInfo.model     ?? 'sdk_gphone64_arm64';
+  const uuid    = deviceInfo.uuid      ?? 'mcp-node-client-001';
+  const platform = os.toLowerCase() === 'ios' ? 'iOS' : 'Android';
+
+  const headers = {
+    'Accept':       'application/json',
+    'Content-Type': 'application/json',
+    'X-Api-Version': '1.0',
+    'User-Agent':   `MoslRiseApp/${APP_VERSION} (${platform}; ${model}; ${osVer})`,
+    'os':           os.toLowerCase(),
+    'osVersion':    osVer,
+    'model':        model,
+    'uuid':         uuid,
+  };
+
+  if (apiKey)       headers['XApiKey']       = apiKey;
+  if (bearerToken)  headers['Authorization'] = `Bearer ${bearerToken}`;
+
+  let res;
+  if (method === 'POST') {
+    res = await axios.post(url, body ?? {}, {
+      headers,
+      responseType: 'json',
+      timeout: 30_000,
+      validateStatus: () => true,
+    });
+  } else {
+    res = await axios.get(url, {
+      headers,
+      responseType: 'json',
+      timeout: 30_000,
+      validateStatus: () => true,
+    });
+  }
+
+  if (res.status !== 200) {
+    const detail = typeof res.data === 'object'
+      ? JSON.stringify(res.data).substring(0, 200)
+      : String(res.data ?? '').substring(0, 200);
+    throw new Error(`HTTP ${res.status} from ${url}: ${detail}`);
+  }
+
+  return res.data;
+}
+
+/**
+ * Encode, POST or GET, and decode a single MOSL protobuf API call.
+ *
+ * @param {object}  opts
+ * @param {string}  opts.baseUrl         — Module base URL from getBaseUrl()
+ * @param {string}  opts.endpoint        — Endpoint path, e.g. 'api/Login/IdentifyUser'
+ * @param {'POST'|'GET'} [opts.method]   — HTTP method (default: 'POST')
+ * @param {object}  [opts.queryParams]   — Query string params for GET requests
+ * @param {object}  [opts.reqRoot]       — protobufjs Root for the request type (POST only)
+ * @param {string}  [opts.reqType]       — Fully-qualified request message name (POST only)
+ * @param {object}  [opts.reqData]       — JS object to encode as the request body (POST only)
+ * @param {object}  opts.resRoot         — protobufjs Root for the response type
+ * @param {string}  opts.resType         — Fully-qualified response message name
+ * @param {string}  [opts.appId]         — AppId header value
+ * @param {string}  [opts.bearerToken]   — Authorization Bearer token
+ * @param {object}  [opts.deviceInfo]    — { os, osVersion, model, uuid }
+ * @returns {Promise<object>}            Decoded inner message as plain JS object
  */
 export async function callApi({
   baseUrl, endpoint,
+  method = 'POST',
+  queryParams = {},
   reqRoot, reqType, reqData,
   resRoot, resType,
   appId = '',
   bearerToken = '',
   deviceInfo = {},
 }) {
-  const url = `${baseUrl}${endpoint}`;
+  // Build URL — keep endpoint clean for version lookup, append query string separately
+  const qStr = Object.keys(queryParams).length
+    ? '?' + new URLSearchParams(queryParams).toString()
+    : '';
+  const url = `${baseUrl}${endpoint}${qStr}`;
 
-  const ReqType = reqRoot.lookupType(reqType);
-  const verifyErr = ReqType.verify(reqData);
-  if (verifyErr) throw new Error(`Proto verify [${reqType}]: ${verifyErr}`);
-
-  const body    = Buffer.from(ReqType.encode(ReqType.create(reqData)).finish());
   const headers = buildHeaders({ endpointPath: endpoint, appId, bearerToken, deviceInfo });
 
-  const res = await axios.post(url, body, {
-    headers,
-    responseType: 'arraybuffer',
-    timeout: 30_000,
-    validateStatus: () => true,
-  });
+  let res;
+  if (method === 'GET') {
+    res = await axios.get(url, {
+      headers,
+      responseType: 'arraybuffer',
+      timeout: 30_000,
+      validateStatus: () => true,
+    });
+  } else {
+    const ReqType  = reqRoot.lookupType(reqType);
+    const verifyErr = ReqType.verify(reqData);
+    if (verifyErr) throw new Error(`Proto verify [${reqType}]: ${verifyErr}`);
+    const body = Buffer.from(ReqType.encode(ReqType.create(reqData)).finish());
+    res = await axios.post(url, body, {
+      headers,
+      responseType: 'arraybuffer',
+      timeout: 30_000,
+      validateStatus: () => true,
+    });
+  }
 
   const rawBuf = Buffer.from(res.data ?? []);
 

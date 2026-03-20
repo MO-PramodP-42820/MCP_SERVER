@@ -54,20 +54,17 @@ const BUNDLES = {
     'Base/BaseResponse.proto',
     'Login/LoginModels.proto',
   ],
+  ipo: [
+    'Base/BaseResponse.proto',
+    'IPOs/IpoOfsModels.proto',
+  ],
   // trader: [
   //   'Base/BaseResponse.proto',
   //   'Trader/OrderModels.proto',
-  //   ...
-  // ],
-  // investor: [
-  //   'Base/BaseResponse.proto',
-  //   'Investor/PortfolioModels.proto',
-  //   ...
   // ],
   // reports: [
   //   'Base/BaseResponse.proto',
   //   'Reports/ReportModels.proto',
-  //   ...
   // ],
 };
 

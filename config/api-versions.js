@@ -28,17 +28,17 @@ export const API_VERSIONS = {
   'api/Login/Logout':         '1.0',
   'api/Login/RefreshToken':   '1.0',
 
+  // ── Investor / IPO module ────────────────────────────────────────────────────
+  'api/Ipo/List':        '1.0',
+  'api/Ipo/Detail':      '1.0',
+  'api/Ipo/Orders':      '1.0',
+  'api/Ipo/OrderDetail': '1.0',
+  'api/Ipo/PlaceOrder':  '1.0',
+  'api/Ipo/CancelOrder': '1.0',
+  'api/Ipo/HomePage':    '1.0',
+
   // ── Trader module ───────────────────────────────────────────────────────────
   // Add trader endpoint versions here as APIs are integrated.
-  // Example:
-  // 'api/Order/PlaceOrder':    '2.0',
-  // 'api/Watchlist/GetScrips': '1.0',
-
-  // ── Investor module ─────────────────────────────────────────────────────────
-  // Add investor endpoint versions here.
-  // Example:
-  // 'api/Portfolio/Summary':   '3.0',
-  // 'api/MutualFund/Schemes':  '2.0',
 
   // ── Reports module ──────────────────────────────────────────────────────────
   // Add reports endpoint versions here.

@@ -1,0 +1,402 @@
+syntax = "proto3";
+
+package IpoOfsModels;
+
+import "TradingCore/ScripId.proto";
+
+option csharp_namespace = "ApiModels.IpoOfsModels";
+option java_package = "com.mosl.models.ipos";
+option java_multiple_files = true;
+
+enum IpoOfsOrderType {
+  NA = 0;
+  New = 1;
+  Modify = 2;
+  Cancel = 3;
+}
+
+enum DionOrderStatus {
+  NotApplied = 0;
+  Applied = 1;
+  MandatePending = 2;
+  MandateSuccess = 3;
+  Cancelled = 4;
+  MandateRejected = 5;
+  Alloted = 6;
+  NotAlloted = 7;
+}
+
+enum OfsStatus {
+  OfsNotApplied = 0;
+  OfsApplied = 1;
+  BidReceived = 2;
+}
+
+
+enum InvestorType {
+  Individual = 0;
+  Employee = 1;
+  PolicyHolder = 2;
+  ShareHolder = 3;
+  //Wealth = 4;
+  //QualifiedInstitutional = 5;
+}
+
+enum IpoCategory {
+  NotAny = 0;
+  Emp = 6509;
+  NonRetailPolicyHolder = 7061;
+  RetailPolicyholder = 4058;
+  NonRetailShareholder = 7060;
+  RetailShareholder = 1040;
+  NonRetail = 470;
+  Retail = 469;
+  //QualifiedInstitute = 471;
+  //InvestorTypeWealth = 911;
+}
+
+// LIVE
+//enum IpoCategory {
+//    NotAny=0;
+//    Emp=1111;
+//    NonRetailPolicyHolder=1110;
+//    RetailPolicyholder=1107;
+//    NonRetailShareholder=1109;
+//    RetailShareholder=1054;
+//    NonRetail=470;
+//    Retail=469;
+//    QualifiedInstitute=471;
+//    InvestorTypeWealth=911;
+//}
+
+message IpoCategoryDetail {
+  string issueId = 1;
+  string clientCategory = 2;
+  bool discountPercentage = 3;
+  float discountPrice = 4;
+  int32 clientCategoryId = 5;
+  float upiLimit = 6;
+}
+
+message IpoInvestorCategoryDetail {
+  InvestorType investorType = 1;
+  float discountPrice = 2;
+  float upiLimit = 3;
+  string template = 4;
+}
+
+message BidDetails {
+  repeated IpoOfsBidDetails bid = 1;
+}
+
+message IpoOfsBidDetails {
+  int32 quantity = 1;
+  int32 price = 2;
+  string exchangeReferenceNo = 3;
+  bool isBestBid = 4;
+}
+
+// DASHBOARD
+
+message IpoDashboardResponse {
+  IpoOfsResponse currentlst = 1;
+  IpoOfsResponse upcomminglst = 2;
+  IpoOfsResponse closedlst = 3;
+  IpoOfsResponse listedlst = 4;
+  int64 currentTimeStamp=5;
+}
+
+message HomePageIpoResponse {
+  repeated IpoOfsList ipolist = 1;
+  int32 openCount = 2;
+  int32 upComingCount = 3;
+  int32 closedCount = 4;
+  int32 listedCount = 5;
+  int64 currentTimeStamp = 6;
+}
+
+// ONLY FOR IPO
+message IpoOfsResponse {
+  repeated IpoOfsList ipolist = 1;
+}
+
+// ONLY FOR IPO
+message IpoOfsList {
+  string issueId = 1;
+  string companyName = 2;
+  string logoUrl = 3;
+  int64 issueDate = 4;
+  int64 endDate = 5;
+  //Divide by 100 for actual valuef
+  int32 minPrice = 6;
+  //Divide by 100 for actual value
+  int32 maxPrice = 7;
+  int32 minQty = 8;
+  string overAllSubscription = 9;
+  int32 orderId = 10;
+  DionOrderStatus status = 11;
+  string ourView = 12;
+  string upiid = 13;
+  string overAllSubscriptionTime = 14;
+  int64 listingDate = 15;
+  string isin = 16;
+  TradingCore.ScripId scrip = 17;
+  float listingPrice = 18;
+  string issueCategory=19;
+  string ipoStatus = 20;
+  float issuePrice = 21;
+  float listingGain = 22;
+  float currentClose = 23;
+  float dayChange = 24;
+  float changePercentage=25;
+  float dayChangePercentage=26;
+  string openCloseStatus = 27;
+}
+
+// ONLY FOR OFS 
+message OfsDashboardResponse {
+  repeated OfsResponse ofsResponse = 1;
+}
+
+// ONLY FOR OFS
+message OfsResponse {
+  string issueId = 1;
+  string symbol = 2;
+  string logoUrl = 3;
+  int64 issueDate = 4;
+  int64 endDate = 5;
+  int32 minPrice = 6;
+  int32 maxPrice = 7;
+  int32 lotSize = 8;
+  string orderId = 9;
+  OfsStatus status = 10;
+  int64 amountInvested = 11;
+  int32 quantity = 12;
+  int32 price = 13;
+  bool isModifiable = 14;
+  bool isCancellable = 15;
+}
+
+// IPO Detail
+
+message IpoDetailResponse {
+  IpoDetail ipodetail = 1;
+  IpoSubscription ipoSubscription = 2;
+  IpoTimeline ipoTimeline = 3;
+  repeated IpoInvestorCategoryDetail ipoCategory = 4;
+  repeated string acceptableUpi = 5;
+  IpoCompanyDetail companyFinanceDetail = 6;
+  int64 currentTimeStamp=7;
+}
+
+message IpoDetail {
+  string issueId = 1;
+  string companyName = 2;
+  string logoUrl = 3;
+  int64 issueDate = 4;
+  int64 endDate = 5;
+  //Divide by 100 for actual value
+  int32 minPrice = 6;
+  //Divide by 100 for actual value
+  int32 maxPrice = 7;
+  int32 minQty = 8;
+
+  string issueSize = 9;
+
+  string issueType = 10;
+  string faceValue = 11;
+  string listingAt = 12;
+  string OibShares = 13;
+  string retailShare = 14;
+  string niiShares = 15;
+  string overAllSubscription = 16;
+  string downloadrhp = 17;
+  string viewresearch = 18;
+  string ourView = 19;
+  string overAllSubscriptionTime = 20;
+  float listingPrice = 21;
+  bool isResearchPDFAvailable = 22;
+  bool isRhpPDFAvailable = 23;
+  string IssueCategory = 24;
+}
+
+message IpoTimeline {
+  int64 BiddingStart = 1;
+  int64 BiddingEnds = 2;
+  int64 AllotmetFinalisation = 3;
+  int64 RefundInitiation = 4;
+  int64 DematTransfer = 5;
+  int64 Listing = 6;
+}
+
+message IpoSubscription {
+  string QIB = 1;
+  string NII = 2;
+  string Retail = 3;
+  string Employee = 4;
+  string Others = 5;
+}
+
+message IpoCategoryListResponse {
+  repeated IpoCategoryDetail categoryList = 1;
+}
+
+// Order and Order Detail 
+
+message OrderRequest {
+  int32 orderNo = 1;
+  string issueId = 2;
+}
+
+message IpoOrderResponse {
+  repeated IpoOrderList orderlist = 1;
+}
+
+message IpoOrderList {
+  string iconUrl = 1;
+  string issueId = 2;
+  string companyName = 3;
+  int32 applicationNo = 4;
+  int64 amountInvested = 5;
+  BidDetails bidDetails = 6;
+  string transactionDate = 7;
+  InvestorType orderCategory = 8;
+  string upiId = 9;
+  string Remarks = 10;
+  DionOrderStatus orderStatus = 11;
+  bool isModifiable = 12;
+  bool isCancellable = 13;
+  bool isAddOrder = 14;
+  bool isCutOff = 15;
+  bool isPreOpen = 16;
+  int32 quantity = 17;
+  int32 price = 18;
+  int64 listingDate = 19;
+  string isin = 20;
+  TradingCore.ScripId scrip = 21;
+  int32 minQty = 22;
+  int64 ipoCloseDate = 23;
+  int32 orderId = 24;
+  int64 allotmentDate = 25;
+}
+
+// PLACE ORDER 
+
+message IpoPlaceOrderRequest {
+  string ipoIssueId = 1;
+  string upiid = 2;
+  InvestorType investerType = 3;
+  float totalPrice = 4;
+  float discount = 5;
+  BidDetails bidDetail = 6;
+  bool isCutOffPrice = 7;
+}
+
+message OfsPlaceOrderRequest {
+  string issueId = 1;
+  int32 qty = 2;
+  int32 price = 3;
+  int32 marginRequired = 4;
+}
+
+message IpoModifyOrderRequest {
+  int32 orderID = 1;
+  string ipoIssueId = 2;
+  InvestorType investerType = 3;
+  float totalPrice = 4;
+  BidDetails bidDetail = 5;
+  string upiid = 6;
+  float discount = 7;
+  bool isCutOffPrice = 8;
+}
+
+message OfsModifyOrderRequest {
+  int32 orderID = 1;
+  string issueid = 2;
+  int32 qty = 3;
+  int32 price = 4;
+  int32 marginRequired = 5;
+}
+
+message OrderCancelRequest {
+  int32 orderID = 1;
+  string issueId = 2;
+}
+
+message IpoOfsOrderResponse {
+  string errorCode = 1;
+  string errorMessage = 2;
+  int32 orderNo = 3;
+  string message = 4;
+}
+
+
+message InvestorDetailResp {
+  string vcClientCode = 1;
+  string vcClientPANNo = 2;
+  string inUserId = 3;
+  string vcDPId = 4;
+  string vcUPIAddress = 5;
+}
+
+message RazorPayReq {
+  string upiId = 1;
+}
+
+message RazorPayResp {
+  string vpa = 1;
+  bool success = 2;
+  string customer_name = 3;
+}
+
+message IpoScripsResponse{
+  repeated IpoScrips entry = 1;
+}
+
+message IpoScrips {
+  TradingCore.ScripId scrip = 1;
+  string isin = 2;
+}
+
+message IpoCompanyDetail {
+  string companyName = 1;
+  string mdName = 2;
+  string mdDesignation = 3;
+  string foundedIn = 4;
+  string companyDescription = 5;
+  IpoYearlyFinanceDetail financialDetails = 6;
+}
+
+message IpoYearlyFinanceDetail{
+  IpoFinanceDetail firstYear = 1;
+  IpoFinanceDetail secondYear = 2;
+  IpoFinanceDetail thirdYear = 3;
+}
+
+message IpoFinanceDetail {
+  string year = 1;
+  string revenue = 2;
+  string netProfit = 3;
+  string netWorth = 4;
+  string TotalAssets = 5;
+  string conYear = 6;
+  string conRevenue = 7;
+  string conNetProfit = 8;
+  string conNetWorth = 9;
+  string conTotalAssets = 10;
+}
+
+message CmotsIpoResponse{
+	repeated CmotsIpo entry=1;
+}
+
+message CmotsIpo{
+	string isin = 1;
+	float issuePrice = 2;
+	float listingGain = 3;
+	float currentClose = 4;
+	float dayChange = 5;
+	float listingPrice = 6;
+	float changePercentage=7;
+	float dayChangePercentage=8;
+}
